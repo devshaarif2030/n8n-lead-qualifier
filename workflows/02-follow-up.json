@@ -1,0 +1,267 @@
+{
+  "name": "Lead Qualifier - Follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "id": "a8df134f-e1eb-4876-a5ff-417cfb2e9097",
+      "name": "Every Day 10 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fa96c918-0071-4ff0-ba57-c1948b994691",
+      "name": "Run Now (demo)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {},
+        "authentication": "serviceAccount"
+      },
+      "id": "88192a2e-292c-45ca-8757-2b2ef944f271",
+      "name": "Get Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// DAYS = 3 in production. For the demo recording set it to 0.002 (about 3 minutes).\nconst DAYS = 3;\nconst MAX_FOLLOWUPS = 2;\nconst now = Date.now();\nreturn $input.all().filter(i => {\n  const r = i.json;\n  const status = String(r.status || '');\n  if (!['contacted', 'followed_up'].includes(status)) return false;\n  if (!r.email) return false;\n  const last = new Date(r.last_contacted_at).getTime();\n  const count = Number(r.followup_count || 0);\n  return !isNaN(last) && count < MAX_FOLLOWUPS && (now - last) >= DAYS * 86400000;\n});"
+      },
+      "id": "8487cb57-60e9-4a7c-9739-4be776557c15",
+      "name": "Due for Follow-up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write follow-up number {{ Number($json.followup_count || 0) + 1 }} to a lead who has not replied.\nLead first name: {{ String($json.name || '').split(' ')[0] }}\nTheir company: {{ $json.company_summary }}\nWhat they wanted: {{ $json.need_summary }}\nOur first email: {{ $json.reply_body }}\nSender name: Shaarif\n\nRules: max 60 words, plain text, no guilt lines like \"just bumping this\", no em dashes, no subject line.\nFollow-up 1: add one small useful idea for their problem, then ask one easy yes or no question.\nFollow-up 2: short and polite, say you will close the request for now and they can reply any time.\nSign off with the sender name. Return only the email body."
+      },
+      "id": "afd47146-0cf7-49a1-b136-e68134231322",
+      "name": "Write Follow-up",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "2ba65e1a-3e59-4915-9e8f-89421b983028",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        660,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Your Name <you@yourdomain.com>",
+        "toEmail": "={{ $('Due for Follow-up').item.json.email }}",
+        "subject": "=Re: {{ $('Due for Follow-up').item.json.reply_subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d0e8f145-517d-448c-999a-25d1e817ecb6",
+      "name": "Send Follow-up",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lead = $('Due for Follow-up').item.json;\nconst count = Number(lead.followup_count || 0) + 1;\nreturn { json: {\n  lead_id: lead.lead_id,\n  followup_count: count,\n  last_contacted_at: new Date().toISOString(),\n  status: count >= 2 ? 'closed_no_reply' : 'followed_up'\n}};"
+      },
+      "id": "f14d3940-c573-4653-9a63-591a8c15ccee",
+      "name": "Build Count Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": []
+        },
+        "options": {},
+        "authentication": "serviceAccount"
+      },
+      "id": "9f6966a1-a77e-4447-ada8-95b216233ae1",
+      "name": "Update Count",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1380,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Day 10 AM": {
+      "main": [
+        [
+          {
+            "node": "Get Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Now (demo)": {
+      "main": [
+        [
+          {
+            "node": "Get Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads": {
+      "main": [
+        [
+          {
+            "node": "Due for Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due for Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Write Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Follow-up",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Send Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Build Count Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Count Update": {
+      "main": [
+        [
+          {
+            "node": "Update Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

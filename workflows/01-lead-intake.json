@@ -1,0 +1,642 @@
+{
+  "name": "Lead Qualifier - Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Start a project",
+        "formDescription": "Tell us what you need. We reply within one business day.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Website",
+              "placeholder": "https://"
+            },
+            {
+              "fieldLabel": "Budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Under $1,000"
+                  },
+                  {
+                    "option": "$1,000 - $3,000"
+                  },
+                  {
+                    "option": "$3,000 - $10,000"
+                  },
+                  {
+                    "option": "$10,000+"
+                  },
+                  {
+                    "option": "Not sure yet"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thanks. Check your inbox shortly."
+            }
+          }
+        }
+      },
+      "id": "0aba7534-85a3-43d7-94e0-97d2f567a4fe",
+      "name": "Lead Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "8a8b4a88-385e-4013-97af-cf456d7a283c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7217857f-b640-4f5c-8295-6003bf505db3",
+              "name": "services",
+              "value": "WordPress and Shopify builds, custom web apps, AI automation (n8n, LLM tools), speed optimization",
+              "type": "string"
+            },
+            {
+              "id": "fb273b38-0cde-414e-8678-ac060ad5f353",
+              "name": "min_budget",
+              "value": "1000",
+              "type": "string"
+            },
+            {
+              "id": "b7ac0dcc-4f2f-4e0a-ad4a-7a731853a085",
+              "name": "ideal_client",
+              "value": "small and mid size businesses with an existing website and a clear problem",
+              "type": "string"
+            },
+            {
+              "id": "07969d38-a5c5-4aef-be56-800e13e78611",
+              "name": "sender_name",
+              "value": "Shaarif",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "518a0c14-79e4-4636-9c1f-564600c2f9a3",
+      "name": "Agency Profile",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const l = $input.item.json;\nconst pick = (...keys) => { for (const k of keys) if (l[k] !== undefined && l[k] !== null) return String(l[k]); return ''; };\nconst freeDomains = ['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','proton.me','live.com'];\nconst email = pick('Email','email').trim().toLowerCase();\nconst domain = email.split('@')[1] || '';\nlet website = pick('Website','website').trim();\nif (!website && domain && !freeDomains.includes(domain)) website = 'https://' + domain;\nif (website && !/^https?:\\/\\//i.test(website)) website = 'https://' + website;\nreturn { json: {\n  lead_id: 'L-' + Date.now() + '-' + Math.floor(Math.random() * 1000),\n  received_at: new Date().toISOString(),\n  source: pick('source') || 'website_form',\n  name: pick('Name','name').trim(),\n  email,\n  company: pick('Company','company').trim(),\n  website,\n  budget_stated: pick('Budget','budget') || 'not given',\n  message: pick('Message','message').trim(),\n  free_email: freeDomains.includes(domain)\n}};"
+      },
+      "id": "b2e836bc-07a3-4f19-b27a-275e15914575",
+      "name": "Normalize Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.website || 'https://example.invalid' }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "1878f09b-46b2-4731-8918-bd70543d90c3",
+      "name": "Fetch Website",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lead = $('Normalize Lead').item.json;\nconst html = typeof $json.data === 'string' ? $json.data : '';\nconst title = (html.match(/<title[^>]*>([^<]*)<\\/title>/i) || [])[1] || '';\nconst desc = (html.match(/<meta[^>]+name=[\"']description[\"'][^>]+content=[\"']([^\"']*)/i) || [])[1] || '';\nconst text = html\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim()\n  .slice(0, 6000);\nreturn { json: { ...lead, site_title: title.trim(), site_description: desc.trim(), site_text: text || 'WEBSITE NOT AVAILABLE' } };"
+      },
+      "id": "cfee1dc5-2d07-45d6-9898-bcccebde2c21",
+      "name": "Clean Page Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=AGENCY PROFILE\nServices: {{ $('Agency Profile').item.json.services }}\nMinimum project budget (USD): {{ $('Agency Profile').item.json.min_budget }}\nIdeal client: {{ $('Agency Profile').item.json.ideal_client }}\nSender name: {{ $('Agency Profile').item.json.sender_name }}\n\nLEAD\nName: {{ $json.name }}\nEmail: {{ $json.email }}\nCompany: {{ $json.company }}\nWebsite: {{ $json.website }}\nStated budget: {{ $json.budget_stated }}\nMessage: {{ $json.message }}\n\nWEBSITE\nTitle: {{ $json.site_title }}\nDescription: {{ $json.site_description }}\nText: {{ $json.site_text }}\n\nSCORING RULES\nfit_score (0-100): how well the request matches our services and ideal client.\nbudget_score (0-100): stated budget vs our minimum, plus signals like company size, paid tools, team pages, multiple locations. No budget and no signals = 30.\nurgency_score (0-100): deadline, launch date, \"asap\", broken site, lost revenue. No signal = 30.\n\nREPLY RULES\nAddress the lead by first name.\nMention one specific thing from their website or message.\nSay what we would do first, in one or two sentences.\nEnd with one clear next step (a 15 minute call or one question).\nSign off with the sender name.\nMax 120 words. Plain text. No placeholders like [Name].",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a lead qualification analyst for a software and web development agency.\nYou receive an inbound lead and text scraped from the lead's company website.\nJudge the lead only on the evidence given. Do not invent facts about the company.\nIf the website text is missing or unclear, say so and set confidence to low.\nWrite the reply like a real person at the agency: short, specific, no hype, no buzzwords, no em dashes.\nReturn only JSON that matches the schema."
+            }
+          ]
+        }
+      },
+      "id": "b63b4ee5-de99-4fd7-867f-15adea592719",
+      "name": "Qualify Lead",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"company_summary\": {\n      \"type\": \"string\",\n      \"description\": \"2 sentences, what the company does\"\n    },\n    \"industry\": {\n      \"type\": \"string\"\n    },\n    \"company_size_guess\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"solo\",\n        \"small\",\n        \"mid\",\n        \"large\",\n        \"unknown\"\n      ]\n    },\n    \"need_summary\": {\n      \"type\": \"string\",\n      \"description\": \"What the lead actually wants, 1 sentence\"\n    },\n    \"suggested_service\": {\n      \"type\": \"string\"\n    },\n    \"fit_score\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 100\n    },\n    \"budget_score\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 100\n    },\n    \"urgency_score\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 100\n    },\n    \"budget_signal\": {\n      \"type\": \"string\",\n      \"description\": \"Evidence used for budget_score\"\n    },\n    \"confidence\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"low\",\n        \"medium\",\n        \"high\"\n      ]\n    },\n    \"reasons\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"maxItems\": 3\n    },\n    \"red_flags\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"reply_subject\": {\n      \"type\": \"string\"\n    },\n    \"reply_body\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"company_summary\",\n    \"industry\",\n    \"company_size_guess\",\n    \"need_summary\",\n    \"suggested_service\",\n    \"fit_score\",\n    \"budget_score\",\n    \"urgency_score\",\n    \"budget_signal\",\n    \"confidence\",\n    \"reasons\",\n    \"red_flags\",\n    \"reply_subject\",\n    \"reply_body\"\n  ]\n}"
+      },
+      "id": "68ea2492-6033-4b37-b339-f25860ec7d9f",
+      "name": "Lead Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1240,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ai = $json.output || {};\nconst lead = $('Clean Page Text').item.json;\nconst n = v => Math.max(0, Math.min(100, Number(v) || 0));\nlet s = Math.round(n(ai.fit_score) * 0.40 + n(ai.budget_score) * 0.35 + n(ai.urgency_score) * 0.25);\nconst flags = Array.isArray(ai.red_flags) ? ai.red_flags : [];\nconst reasons = Array.isArray(ai.reasons) ? ai.reasons : [];\nif (lead.free_email && !lead.website) s -= 10;\nif (flags.length >= 2) s -= 10;\ns = Math.max(0, Math.min(100, s));\nconst tier = s >= 75 ? 'hot' : s >= 45 ? 'warm' : 'cold';\nreturn { json: { ...lead, ...ai, lead_score: s, tier,\n  reasons: reasons.join(' | '), red_flags: flags.join(' | ') } };"
+      },
+      "id": "f3cece6c-3467-4d2b-b2ee-06ad6563236b",
+      "name": "Calculate Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $json;\nconst cols = [\"lead_id\", \"received_at\", \"source\", \"name\", \"email\", \"company\", \"website\", \"budget_stated\", \"message\", \"company_summary\", \"industry\", \"company_size_guess\", \"need_summary\", \"suggested_service\", \"fit_score\", \"budget_score\", \"urgency_score\", \"budget_signal\", \"confidence\", \"lead_score\", \"tier\", \"reasons\", \"red_flags\", \"reply_subject\", \"reply_body\", \"status\", \"last_contacted_at\", \"followup_count\", \"replied_at\", \"notes\"];\nconst row = {};\nfor (const c of cols) row[c] = r[c] !== undefined ? r[c] : '';\nrow.status = r.tier === 'cold' ? 'nurture' : 'new';\nrow.followup_count = 0;\nreturn { json: row };"
+      },
+      "id": "64e39e7e-3e25-4a7d-a7e2-22e73bc18281",
+      "name": "Prepare Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {},
+        "authentication": "serviceAccount"
+      },
+      "id": "35662350-987e-43d7-be9f-2cbb92d8c9f4",
+      "name": "Log to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7c7f2cac-5aa5-4f4b-a9ce-c6f19f534a48",
+              "leftValue": "={{ $('Calculate Score').item.json.tier }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "hot"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3e9471db-bcf0-4028-9b00-a13d7e67c90c",
+      "name": "Is Hot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#hot-leads",
+          "mode": "name"
+        },
+        "text": "=:fire: *Hot lead* {{ $('Calculate Score').item.json.lead_score }}/100\n*{{ $('Calculate Score').item.json.name }}* at *{{ $('Calculate Score').item.json.company }}*\n{{ $('Calculate Score').item.json.need_summary }}\nWhy: {{ $('Calculate Score').item.json.reasons }}\nBudget: {{ $('Calculate Score').item.json.budget_stated }}\nSite: {{ $('Calculate Score').item.json.website }}",
+        "otherOptions": {}
+      },
+      "id": "91db16a9-655a-45b5-b6f6-435dd7955a9e",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2300,
+        -80
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "474e56ca-da7b-419d-baae-c247760fdb3f",
+              "leftValue": "={{ $('Calculate Score').item.json.tier }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "rightValue": "cold"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f5824b76-595a-4d18-8d42-d7cf2aa7da3a",
+      "name": "Should Reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Your Name <you@yourdomain.com>",
+        "toEmail": "={{ $('Calculate Score').item.json.email }}",
+        "subject": "={{ $('Calculate Score').item.json.reply_subject }}",
+        "emailFormat": "text",
+        "text": "={{ $('Calculate Score').item.json.reply_body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "198529c6-ddc3-4d8c-b229-dc643cb08b78",
+      "name": "Send Reply",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2300,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lead = $('Calculate Score').item.json;\nreturn { json: {\n  lead_id: lead.lead_id,\n  status: 'contacted',\n  last_contacted_at: new Date().toISOString(),\n  followup_count: 0\n}};"
+      },
+      "id": "9e30d636-dd8e-447c-8056-4162f2a8f1a0",
+      "name": "Build Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2520,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": []
+        },
+        "options": {},
+        "authentication": "serviceAccount"
+      },
+      "id": "a4b18e74-0269-4826-878a-f2783cb2493e",
+      "name": "Mark Contacted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2740,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "aef6966d-3107-42eb-be79-63a9554368cb",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Your Name <you@yourdomain.com>",
+        "toEmail": "you@yourdomain.com",
+        "subject": "=Hot lead {{ $('Calculate Score').item.json.lead_score }}/100: {{ $('Calculate Score').item.json.company }}",
+        "emailFormat": "text",
+        "text": "={{ $('Calculate Score').item.json.name }} ({{ $('Calculate Score').item.json.email }})\nCompany: {{ $('Calculate Score').item.json.company }} {{ $('Calculate Score').item.json.website }}\nNeed: {{ $('Calculate Score').item.json.need_summary }}\nWhy: {{ $('Calculate Score').item.json.reasons }}\nBudget: {{ $('Calculate Score').item.json.budget_stated }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4dbf0605-7e15-47ce-94ca-965222da0608",
+      "name": "Email Alert (hot lead)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2300,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Lead Form": {
+      "main": [
+        [
+          {
+            "node": "Agency Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agency Profile": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead": {
+      "main": [
+        [
+          {
+            "node": "Fetch Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Website": {
+      "main": [
+        [
+          {
+            "node": "Clean Page Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Page Text": {
+      "main": [
+        [
+          {
+            "node": "Qualify Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Qualify Lead",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualify Lead": {
+      "main": [
+        [
+          {
+            "node": "Calculate Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Score": {
+      "main": [
+        [
+          {
+            "node": "Prepare Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Row": {
+      "main": [
+        [
+          {
+            "node": "Log to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Is Hot?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Should Reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Hot?": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Alert (hot lead)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Should Reply?": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send Reply": {
+      "main": [
+        [
+          {
+            "node": "Build Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Update": {
+      "main": [
+        [
+          {
+            "node": "Mark Contacted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Qualify Lead",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,121 @@
+{
+  "name": "Lead Qualifier - Setup (run once)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "524b29a0-e44e-4c6a-bc33-871d3ce043e5",
+      "name": "Run Setup",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "title": "Leads",
+        "options": {},
+        "authentication": "serviceAccount"
+      },
+      "id": "ee8b4afe-c322-4186-bb3b-494dc3a719eb",
+      "name": "Create Leads Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cols = [\"lead_id\", \"received_at\", \"source\", \"name\", \"email\", \"company\", \"website\", \"budget_stated\", \"message\", \"company_summary\", \"industry\", \"company_size_guess\", \"need_summary\", \"suggested_service\", \"fit_score\", \"budget_score\", \"urgency_score\", \"budget_signal\", \"confidence\", \"lead_score\", \"tier\", \"reasons\", \"red_flags\", \"reply_subject\", \"reply_body\", \"status\", \"last_contacted_at\", \"followup_count\", \"replied_at\", \"notes\"];\nconst row = {};\nfor (const c of cols) row[c] = '';\nrow.lead_id = 'HEADER_SETUP';\nreturn [{ json: row }];"
+      },
+      "id": "c94bed65-9e5e-4bb5-b8ac-96d0292ce5f7",
+      "name": "Header Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {},
+        "authentication": "serviceAccount"
+      },
+      "id": "56d3450a-9e68-4aab-bf6a-adc583060072",
+      "name": "Write Header",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Run Setup": {
+      "main": [
+        [
+          {
+            "node": "Create Leads Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Leads Tab": {
+      "main": [
+        [
+          {
+            "node": "Header Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Header Row": {
+      "main": [
+        [
+          {
+            "node": "Write Header",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

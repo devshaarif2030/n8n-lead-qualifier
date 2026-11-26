@@ -1,0 +1,91 @@
+{
+  "type": "object",
+  "properties": {
+    "company_summary": {
+      "type": "string",
+      "description": "2 sentences, what the company does"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "company_size_guess": {
+      "type": "string",
+      "enum": [
+        "solo",
+        "small",
+        "mid",
+        "large",
+        "unknown"
+      ]
+    },
+    "need_summary": {
+      "type": "string",
+      "description": "What the lead actually wants, 1 sentence"
+    },
+    "suggested_service": {
+      "type": "string"
+    },
+    "fit_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "budget_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "urgency_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "budget_signal": {
+      "type": "string",
+      "description": "Evidence used for budget_score"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3
+    },
+    "red_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reply_subject": {
+      "type": "string"
+    },
+    "reply_body": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "company_summary",
+    "industry",
+    "company_size_guess",
+    "need_summary",
+    "suggested_service",
+    "fit_score",
+    "budget_score",
+    "urgency_score",
+    "budget_signal",
+    "confidence",
+    "reasons",
+    "red_flags",
+    "reply_subject",
+    "reply_body"
+  ]
+}
