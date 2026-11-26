@@ -32,8 +32,6 @@ Demo run with a test lead (not a client): a Shopify store asking for speed fixes
 
 ![Auto reply](docs/04-auto-reply.png)
 
-Short video: [docs/demo-reel.mp4](docs/demo-reel.mp4)
-
 Full case study: [devshaarif.com/case-studies/n8n-lead-qualifier](https://devshaarif.com/case-studies/n8n-lead-qualifier/)
 
 ## Workflows
