@@ -1,0 +1,126 @@
+<!-- wp:html -->
+<section class="dscs-band is-flush" aria-label="How a sale works"><div class="dscs-wrap">
+<div class="dscs-pipe">
+<div class="dscs-pipe-h"><b>How a sale works</b><small>From the counter search to the activity log</small></div>
+<div class="dscs-nodes">
+<div class="dscs-node"><b>Find the item</b><small>Search by name, generic or rack, or scan the barcode</small></div>
+<div class="dscs-node"><b>Pick the unit</b><small>Sell a box, a strip or a single tablet</small></div>
+<div class="dscs-node"><b>First expiry first</b><small>The batch that expires first is picked automatically</small></div>
+<div class="dscs-node"><b>Take payment</b><small>Cash, card, credit or a split payment</small></div>
+<div class="dscs-node"><b>Server checks the bill</b><small>Every price and total is recalculated on the server</small></div>
+<div class="dscs-node"><b>One transaction</b><small>Stock, bill and cash are saved together inside the database</small></div>
+<div class="dscs-node"><b>Receipt</b><small>80 mm receipt ready to print</small></div>
+<div class="dscs-node"><b>Activity log</b><small>Who sold what, from which batch, and when</small></div>
+</div>
+<div class="dscs-tags"><span>3 roles, one database</span><span>Row level security</span><span>Demo data, amounts in USD</span></div>
+</div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<section class="dscs-band is-light"><div class="dscs-wrap">
+<h2 data-reveal><span class="dscs-muted">The problem:</span> a small pharmacy sells by the box, the strip and the tablet, <span class="dscs-muted">but most tools only know the box.</span></h2>
+<p class="dscs-sub" style="max-width:760px;margin-bottom:34px">Most independent pharmacies run on a register book, a basic billing app that does not know batches, or a heavy ERP built for chains.</p>
+<div class="dscs-cards">
+<div class="dscs-card"><h3>Expired stock found too late</h3><p>Nobody knows which batch expires first, so expired strips are found on the shelf instead of being sold first.</p></div>
+<div class="dscs-card"><h3>Cash that does not match</h3><p>Discounts are given without approval and the cash drawer does not match the sales at the end of the night.</p></div>
+<div class="dscs-card"><h3>Reordering too late</h3><p>Reordering starts when the shelf is already empty, not when stock gets low.</p></div>
+</div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<section class="dscs-band"><div class="dscs-wrap">
+<h2 data-reveal><span class="dscs-muted">At the counter:</span> a fast bill, <span class="dscs-muted">with the right batch picked for you.</span></h2>
+<div class="dscs-split">
+<div class="dscs-card">
+<h3>Counter billing</h3>
+<ol class="dscs-steps">
+<li>Search or scan<span>By name, generic, rack or barcode, with keyboard shortcuts for search, hold and pay</span></li>
+<li>Box, strip or tablet<span>Each item is sold in the unit the customer asks for</span></li>
+<li>Pay<span>Cash, card, credit or split, with quick cash buttons</span></li>
+<li>Receipt<span>An 80 mm receipt for the customer</span></li>
+</ol>
+</div>
+<figure class="dscs-shot"><img src="{{pos-cart}}" alt="New bill screen with a cart of four medicines, unit picker, payment options and total (demo data)" width="1440" height="900" loading="lazy"><figcaption>New bill: cart, unit picker and payment</figcaption></figure>
+</div>
+<div class="dscs-split" style="margin-top:56px">
+<figure class="dscs-shot"><img src="{{item}}" alt="Item page for Vitamin D3 with two batches, one expired and one marked use next (demo data)" width="1440" height="900" loading="lazy"><figcaption>Batches and expiry for one item, with the next batch to sell</figcaption></figure>
+<div class="dscs-card">
+<h3>Batch and expiry (FEFO)</h3>
+<p>Every box is tracked by batch and expiry date. When a sale is made, the batch that expires first is sold first, automatically. Expired batches are flagged and can be written off.</p>
+</div>
+</div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<section class="dscs-band is-flush"><div class="dscs-wrap">
+<h2 data-reveal><span class="dscs-muted">For the owner:</span> one dashboard <span class="dscs-muted">for sales, stock and expiry.</span></h2>
+<p class="dscs-sub" style="max-width:760px;margin-bottom:34px">Today's sales by hour, payment split, usable stock value, expiry runway in dollars, the reorder list and an act-now list. The layout was picked by a community poll on Contra, where 73% voted for this design.</p>
+<figure class="dscs-shot"><img src="{{dash}}" alt="Owner dashboard with today's sales, stock value, units sold, reorder count, sales by hour and payment split (demo data)" width="1440" height="900" loading="lazy"><figcaption>Owner dashboard</figcaption></figure>
+<div class="dscs-two" style="margin-top:34px">
+<figure class="dscs-shot"><img src="{{reorder}}" alt="Reorder list grouped by supplier with on hand, reorder point, 30 day usage, days of cover and order quantity (demo data)" width="1440" height="900" loading="lazy"><figcaption>Reorder list grouped by supplier, with CSV and print</figcaption></figure>
+<figure class="dscs-shot"><img src="{{activity}}" alt="Activity log of stock changes with time, type, item, batch, quantity and user (demo data)" width="1440" height="900" loading="lazy"><figcaption>Activity log: entries are never edited</figcaption></figure>
+</div>
+<div class="dscs-two" style="margin-top:34px">
+<div class="dscs-card"><h3>Reorder by supplier</h3><p>Suggested quantities come from the last 30 days of sales and the supplier lead time. Export as CSV or print it for the supplier.</p></div>
+<div class="dscs-card"><h3>Every stock change logged</h3><p>Who changed what, in which batch, and when. Entries are never edited.</p></div>
+</div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<section class="dscs-band"><div class="dscs-wrap">
+<h2 data-reveal><span class="dscs-muted">Cash and returns:</span> the drawer adds up at night.</h2>
+<div class="dscs-two">
+<figure class="dscs-shot"><img src="{{shift}}" alt="Cash shift screen showing the cash that should be in the drawer and the close shift form (demo data)" width="1440" height="900" loading="lazy"><figcaption>Cash shift: what should be in the drawer</figcaption></figure>
+<figure class="dscs-shot"><img src="{{sale}}" alt="Bill with items, batches and expiry dates, and a return form on the side (demo data)" width="1440" height="900" loading="lazy"><figcaption>A bill with its batches, and a return against it</figcaption></figure>
+</div>
+<div class="dscs-two" style="margin-top:34px">
+<div class="dscs-card"><h3>Cash shifts</h3><p>Open the shift with a count and close it with a count. The app shows what should be in the drawer and records any difference.</p></div>
+<div class="dscs-card"><h3>Returns</h3><p>A return is made against the original bill, and the stock goes back into the same batch.</p></div>
+</div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<section class="dscs-band is-flush"><div class="dscs-wrap dscs-split">
+<div>
+<h2 data-reveal style="margin-bottom:16px"><span class="dscs-muted">Roles and phones:</span> everyone sees only what they need.</h2>
+<p class="dscs-sub">There are three roles: owner, cashier and store keeper. Each one sees only the screens for their job. The whole app works on a phone, including billing.</p>
+</div>
+<div class="dscs-two">
+<figure class="dscs-shot" style="max-width:300px;margin:0 auto"><img src="{{m-pos}}" alt="New bill screen on a phone (demo data)" width="780" height="1688" loading="lazy"><figcaption>Billing on a phone</figcaption></figure>
+<figure class="dscs-shot" style="max-width:300px;margin:0 auto"><img src="{{m-dash}}" alt="Owner dashboard on a phone (demo data)" width="780" height="1688" loading="lazy"><figcaption>Dashboard on a phone</figcaption></figure>
+</div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<section class="dscs-band is-light"><div class="dscs-wrap">
+<h2 data-reveal><span class="dscs-muted">How it is built:</span> the money logic lives in the database.</h2>
+<div class="dscs-cards">
+<div class="dscs-card"><h3>Single transactions</h3><p>Every stock and money change runs inside the database as one transaction, so a bill is never half saved.</p></div>
+<div class="dscs-card"><h3>Server side totals</h3><p>The server recalculates every total, so the screen cannot send a wrong price.</p></div>
+<div class="dscs-card"><h3>Row level security</h3><p>Database rules decide what each role can read and change.</p></div>
+</div>
+<h3 style="margin-top:56px">Tested</h3>
+<div class="dscs-meta" style="margin:18px 0 0;max-width:none">
+<div><small>Unit tests</small><span>18 for cart and stock rules</span></div>
+<div><small>Live checks</small><span>Bills, a return, shift cash, roles</span></div>
+<div><small>Phone</small><span>Every page at 375px</span></div>
+</div>
+<p class="dscs-small" style="margin-top:18px">Portfolio build. Fictional store, items and numbers, all labelled DEMO. No client results.</p>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<section class="dscs-band" id="setup"><div class="dscs-wrap">
+<h2 data-reveal style="margin-bottom:16px"><span class="dscs-muted">Try it:</span> pick a role, no sign-up.</h2>
+<p class="dscs-sub" style="max-width:720px">Open the live demo as owner, cashier or store keeper, or read the code on GitHub. The demo data resets every night.</p>
+<div class="dscs-ctas" style="justify-content:flex-start;margin-top:24px"><a class="dscs-btn is-solid" href="https://devshaarif-pharmacy-pos.vercel.app" target="_blank" rel="noopener">Open the live demo</a><a class="dscs-btn" href="https://github.com/devshaarif2030/pharmacy-pos" target="_blank" rel="noopener">View on GitHub</a></div>
+<h3 style="margin-top:44px">Tech stack</h3>
+<div class="dscs-tags"><span>Next.js 16</span><span>React 19</span><span>TypeScript</span><span>Tailwind CSS 4</span><span>Supabase</span><span>Postgres</span><span>Supabase Auth</span><span>Row level security</span><span>Zod</span><span>Vitest</span><span>Vercel</span></div>
+</div></section>
+<!-- /wp:html -->
