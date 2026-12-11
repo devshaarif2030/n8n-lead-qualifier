@@ -1,5 +1,5 @@
 /**
- * DevShaarif Store v1.0
+ * DevShaarif Store v1.1
  * Products post type, /store/ page, single product page, feedback form, Product schema.
  * Header and footer come from the Elementor Theme Builder templates.
  *
@@ -695,3 +695,11 @@ add_filter( 'rank_math/json_ld', function ( $data, $jsonld ) {
 	$data['ds_product'] = $product;
 	return $data;
 }, 99, 2 );
+
+/* ---------- Store page title and description ---------- */
+add_filter( 'rank_math/frontend/title', function ( $t ) {
+	return is_post_type_archive( 'ds_product' ) ? 'Store: Next.js Templates and Tools - Muhammad Shaarif' : $t;
+} );
+add_filter( 'rank_math/frontend/description', function ( $d ) {
+	return is_post_type_archive( 'ds_product' ) ? 'Next.js and Tailwind templates and tools by Muhammad Shaarif, each with a live preview. Pay once, use them in your own and client projects.' : $d;
+} );
