@@ -1,5 +1,5 @@
 /**
- * DevShaarif Store v1.3
+ * DevShaarif Store v1.4
  * Products post type, /store/ page, single product page, feedback form, Product schema.
  * Header and footer come from the Elementor Theme Builder templates.
  *
@@ -233,16 +233,24 @@ html:has(body.dsst-page){overflow-x:clip}
 .dsst-gal-main{position:relative;aspect-ratio:16/10;overflow:hidden;background:#111315}
 .dsst-gal-main>img,.dsst-gal-main>video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#111315}
 .dsst-gal-main [hidden]{display:none!important}
-.dsst-nav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,10,10,.62);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .25s,background .25s,transform .25s;z-index:2}
-.dsst-nav svg{width:18px;height:18px}
-.dsst-nav.is-prev{left:14px}.dsst-nav.is-next{right:14px}
-.dsst-gal:hover .dsst-nav,.dsst-nav:focus-visible{opacity:1}
-.dsst-nav:hover{background:#fff;color:#0A0A0A}
-.dsst-count{position:absolute;right:14px;bottom:14px;z-index:2;font:600 12.5px Manrope,sans-serif;color:#fff;background:rgba(10,10,10,.62);backdrop-filter:blur(6px);border-radius:999px;padding:5px 11px}
-.dsst-count b{font-weight:700}
-.dsst-prog{height:3px;background:rgba(255,255,255,.08)}
-.dsst-prog i{display:block;height:100%;background:#fff;transition:width .45s cubic-bezier(.22,1,.36,1)}
-@media(hover:none){.dsst-nav{opacity:1;width:38px;height:38px;margin-top:-19px}}
+.dsst-ctrl{display:flex;align-items:center;gap:14px;padding:12px 14px;border-top:1px solid var(--line)}
+.dsst .dsst-nav,.dsst .dsst-nav:focus{flex:none;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,border-color .2s;box-shadow:none;outline:none}
+.dsst .dsst-nav svg{width:16px;height:16px}
+.dsst .dsst-nav:hover,.dsst .dsst-nav:focus-visible{background:#fff;color:#0A0A0A;border-color:#fff}
+.dsst-prog{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.dsst-prog i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.dsst-count{flex:none;font:600 13px Manrope,sans-serif;color:var(--g2);min-width:40px;text-align:center}
+.dsst-count b{color:#fff;font-weight:700}
+/* theme button reset (Hello theme paints buttons pink on hover and focus) */
+.dsst button{text-transform:none;letter-spacing:normal;line-height:1.2}
+.dsst .dsst-thumbs button:hover,.dsst .dsst-thumbs button:focus{background:#111315;color:inherit;outline:none}
+.dsst .dsst-thumbs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dsst .dsst-copy:focus,.dsst .dsst-copyall:focus{background:transparent;color:#fff}
+.dsst .dsst-copy:hover,.dsst .dsst-copyall:hover{background:#fff;color:#0A0A0A}
+.dsst button.dsst-btn:focus{background:transparent;color:#fff}
+.dsst button.dsst-btn:hover{background:#fff;color:#0A0A0A}
+.dsst .dsst-dlg button:hover,.dsst .dsst-dlg button:focus{background:#fff;color:#0A0A0A}
+.dsst .dsst-fb .dsst-send:focus{background:#0A0A0A;color:#fff}
 .dsst-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .dsst-thumbs::-webkit-scrollbar{display:none}
 .dsst-thumbs button{position:relative}
@@ -409,13 +417,15 @@ function ds_st_render_product( $d, $more = array() ) {
             <div class="dsst-gal-main">
               <?php if ( $d['p_video'] ) : ?><video id="dsst-vid" src="<?php echo esc_url( $d['p_video'] ); ?>" autoplay muted loop playsinline preload="auto"<?php echo $gal ? ' poster="' . esc_url( $gal[0]['src'] ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $first['alt'] ); ?>"<?php echo 'video' === $first['type'] ? '' : ' hidden'; ?>></video><?php endif; ?>
               <img id="dsst-main" src="<?php echo esc_url( 'img' === $first['type'] ? $first['src'] : ( $gal ? $gal[0]['src'] : '' ) ); ?>" alt="<?php echo esc_attr( 'img' === $first['type'] ? $first['alt'] : '' ); ?>"<?php echo 'img' === $first['type'] ? ' fetchpriority="high"' : ' hidden'; ?>>
-              <?php if ( $n > 1 ) : ?>
-              <button type="button" class="dsst-nav is-prev" data-step="-1" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
-              <button type="button" class="dsst-nav is-next" data-step="1" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
-              <span class="dsst-count" aria-live="polite"><b>1</b> / <?php echo (int) $n; ?></span>
-              <?php endif; ?>
             </div>
-            <?php if ( $n > 1 ) : ?><div class="dsst-prog" aria-hidden="true"><i style="width:<?php echo esc_attr( round( 100 / $n, 3 ) ); ?>%"></i></div><?php endif; ?>
+            <?php if ( $n > 1 ) : ?>
+            <div class="dsst-ctrl">
+              <button type="button" class="dsst-nav" data-step="-1" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+              <div class="dsst-prog" aria-hidden="true"><i style="width:<?php echo esc_attr( round( 100 / $n, 3 ) ); ?>%"></i></div>
+              <span class="dsst-count" aria-live="polite"><b>1</b> / <?php echo (int) $n; ?></span>
+              <button type="button" class="dsst-nav" data-step="1" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+            </div>
+            <?php endif; ?>
           </div>
           <?php if ( $n > 1 ) : ?>
           <div class="dsst-thumbs" aria-label="Media">
