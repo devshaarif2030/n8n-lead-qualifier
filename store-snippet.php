@@ -1,5 +1,5 @@
 /**
- * DevShaarif Store v1.4
+ * DevShaarif Store v1.5
  * Products post type, /store/ page, single product page, feedback form, Product schema.
  * Header and footer come from the Elementor Theme Builder templates.
  *
@@ -289,8 +289,14 @@ html:has(body.dsst-page){overflow-x:clip}
 .dsst-spec tr:first-child th,.dsst-spec tr:first-child td{border-top:0}
 .dsst-spec th{width:38%;font:600 11.5px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#5F5F66;background:#F7F7F8}
 .dsst-spec td{color:#0A0A0A}
-.dsst-film{border:1px solid #e2e2e5;border-radius:24px;overflow:hidden;background:#0A0A0A;margin-top:56px}
+.dsst-film{position:relative;border:1px solid #e2e2e5;border-radius:24px;overflow:hidden;background:#0A0A0A;margin-top:56px}
 .dsst-film video{display:block;width:100%;height:auto}
+.dsst .dsst-play,.dsst .dsst-play:focus{position:absolute;inset:0;margin:auto;width:84px;height:84px;padding:0;border-radius:50%;border:0;background:#0A0A0A;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 8px rgba(10,10,10,.12),0 12px 40px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.22,1,.36,1),background .2s;outline:none}
+.dsst .dsst-play:hover{background:#0A0A0A;color:#fff;transform:scale(1.08)}
+.dsst .dsst-play:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.dsst-play svg{width:30px;height:30px;margin-left:4px}
+.dsst-film.is-playing .dsst-play{display:none}
+@media(max-width:600px){.dsst .dsst-play{width:62px;height:62px}.dsst-play svg{width:22px;height:22px}}
 .dsst-cap{font-size:13px;color:#5F5F66;margin-top:12px}
 .dsst-zip{list-style:none;margin:0;padding:0}
 .dsst-zip li{position:relative;padding:7px 0 7px 28px;color:#3a3a40;font-size:15px}
@@ -490,7 +496,7 @@ function ds_st_render_product( $d, $more = array() ) {
 
       <?php if ( $d['p_video'] ) : ?>
       <div class="dsst-fx">
-        <div class="dsst-film"><video src="<?php echo esc_url( $d['p_video'] ); ?>" controls muted loop playsinline preload="metadata"<?php echo $gal ? ' poster="' . esc_url( $gal[0]['src'] ) . '"' : ''; ?>></video></div>
+        <div class="dsst-film"><video src="<?php echo esc_url( $d['p_video'] ); ?>" muted loop playsinline preload="metadata"<?php echo $gal ? ' poster="' . esc_url( $gal[0]['src'] ) . '"' : ''; ?>></video><button type="button" class="dsst-play" aria-label="Play video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button></div>
         <?php if ( $d['p_video_cap'] ) : ?><p class="dsst-cap"><?php echo esc_html( $d['p_video_cap'] ); ?></p><?php endif; ?>
       </div>
       <?php endif; ?>
@@ -592,6 +598,11 @@ function ds_st_script() {
     var sx=null; gal.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true});
     gal.addEventListener('touchend',function(e){ if(sx===null) return; var dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); sx=null; });
   }
+  root.querySelectorAll('.dsst-film').forEach(function(w){
+    var v=w.querySelector('video'), b=w.querySelector('.dsst-play'); if(!v||!b) return;
+    b.addEventListener('click',function(){ v.controls=true; w.classList.add('is-playing'); var p=v.play(); if(p&&p.catch) p.catch(function(){}); });
+    v.addEventListener('pause',function(){ if(!v.seeking){ w.classList.remove('is-playing'); v.controls=false; } });
+  });
   var dlg=document.getElementById('dsst-peek'), peek=root.querySelector('[data-peek]');
   if(dlg&&peek&&dlg.showModal){
     peek.addEventListener('click',function(){ dlg.showModal(); });
