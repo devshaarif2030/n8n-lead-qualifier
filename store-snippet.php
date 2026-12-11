@@ -1,5 +1,5 @@
 /**
- * DevShaarif Store v1.1
+ * DevShaarif Store v1.2
  * Products post type, /store/ page, single product page, feedback form, Product schema.
  * Header and footer come from the Elementor Theme Builder templates.
  *
@@ -230,9 +230,24 @@ html:has(body.dsst-page){overflow-x:clip}
 .dsst-soon{font-size:13px;color:var(--g3);text-align:center;margin:8px 0 0}
 /* gallery */
 .dsst-gal{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#111315}
-.dsst-gal-main{aspect-ratio:16/10;display:grid;place-items:center;background:#111315}
-.dsst-gal-main img{display:block;width:100%;height:100%;object-fit:contain}
-.dsst-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.dsst-gal-main{position:relative;aspect-ratio:16/10;display:grid;place-items:center;background:#111315}
+.dsst-gal-main img,.dsst-gal-main video{display:block;width:100%;height:100%;object-fit:contain;grid-area:1/1}
+.dsst-gal-main [hidden]{display:none!important}
+.dsst-gal-main video{object-fit:cover}
+.dsst-nav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,10,10,.62);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .25s,background .25s,transform .25s;z-index:2}
+.dsst-nav svg{width:18px;height:18px}
+.dsst-nav.is-prev{left:14px}.dsst-nav.is-next{right:14px}
+.dsst-gal:hover .dsst-nav,.dsst-nav:focus-visible{opacity:1}
+.dsst-nav:hover{background:#fff;color:#0A0A0A}
+.dsst-count{position:absolute;right:14px;bottom:14px;z-index:2;font:600 12.5px Manrope,sans-serif;color:#fff;background:rgba(10,10,10,.62);backdrop-filter:blur(6px);border-radius:999px;padding:5px 11px}
+.dsst-count b{font-weight:700}
+.dsst-prog{height:3px;background:rgba(255,255,255,.08)}
+.dsst-prog i{display:block;height:100%;background:#fff;transition:width .45s cubic-bezier(.22,1,.36,1)}
+@media(hover:none){.dsst-nav{opacity:1;width:38px;height:38px;margin-top:-19px}}
+.dsst-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.dsst-thumbs::-webkit-scrollbar{display:none}
+.dsst-thumbs button{position:relative}
+.dsst-thumbs button.is-video::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;margin:-7px 0 0 -4px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .dsst-thumbs button{flex:0 0 96px;aspect-ratio:16/10;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:#111315;cursor:pointer;opacity:.6;transition:.2s}
 .dsst-thumbs button.is-on,.dsst-thumbs button:hover{opacity:1;border-color:rgba(255,255,255,.6)}
 .dsst-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
@@ -384,11 +399,28 @@ function ds_st_render_product( $d, $more = array() ) {
       <nav class="dsst-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a> / <a href="<?php echo esc_url( home_url( '/store/' ) ); ?>">Store</a> / <?php echo esc_html( $d['title'] ); ?></nav>
       <div class="dsst-top">
         <div class="dsst-galw dsst-in">
-          <?php if ( $gal ) : ?>
-          <div class="dsst-gal"><div class="dsst-gal-main"><img id="dsst-main" src="<?php echo esc_url( $gal[0]['src'] ); ?>" alt="<?php echo esc_attr( $gal[0]['alt'] ); ?>" width="<?php echo (int) $gal[0]['w']; ?>" height="<?php echo (int) $gal[0]['h']; ?>" fetchpriority="high"></div></div>
-          <?php if ( count( $gal ) > 1 ) : ?>
-          <div class="dsst-thumbs" role="list" aria-label="Screenshots">
-            <?php foreach ( $gal as $i => $g ) : ?><button type="button" role="listitem" class="<?php echo 0 === $i ? 'is-on' : ''; ?>" data-src="<?php echo esc_url( $g['src'] ); ?>" data-alt="<?php echo esc_attr( $g['alt'] ); ?>" aria-label="Show screenshot <?php echo (int) ( $i + 1 ); ?>"><img src="<?php echo esc_url( $g['src'] ); ?>" alt="" loading="lazy"></button><?php endforeach; ?>
+          <?php
+          $slides = array();
+          if ( $d['p_video'] ) $slides[] = array( 'type' => 'video', 'src' => $d['p_video'], 'thumb' => $gal ? $gal[0]['src'] : '', 'alt' => $d['title'] . ' video' );
+          foreach ( $gal as $g ) $slides[] = array( 'type' => 'img', 'src' => $g['src'], 'thumb' => $g['src'], 'alt' => $g['alt'] );
+          $n = count( $slides );
+          if ( $n ) : $first = $slides[0];
+          ?>
+          <div class="dsst-gal" data-n="<?php echo (int) $n; ?>">
+            <div class="dsst-gal-main">
+              <?php if ( $d['p_video'] ) : ?><video id="dsst-vid" src="<?php echo esc_url( $d['p_video'] ); ?>" autoplay muted loop playsinline preload="auto"<?php echo $gal ? ' poster="' . esc_url( $gal[0]['src'] ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $first['alt'] ); ?>"<?php echo 'video' === $first['type'] ? '' : ' hidden'; ?>></video><?php endif; ?>
+              <img id="dsst-main" src="<?php echo esc_url( 'img' === $first['type'] ? $first['src'] : ( $gal ? $gal[0]['src'] : '' ) ); ?>" alt="<?php echo esc_attr( 'img' === $first['type'] ? $first['alt'] : '' ); ?>"<?php echo 'img' === $first['type'] ? ' fetchpriority="high"' : ' hidden'; ?>>
+              <?php if ( $n > 1 ) : ?>
+              <button type="button" class="dsst-nav is-prev" data-step="-1" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+              <button type="button" class="dsst-nav is-next" data-step="1" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+              <span class="dsst-count" aria-live="polite"><b>1</b> / <?php echo (int) $n; ?></span>
+              <?php endif; ?>
+            </div>
+            <?php if ( $n > 1 ) : ?><div class="dsst-prog" aria-hidden="true"><i style="width:<?php echo esc_attr( round( 100 / $n, 3 ) ); ?>%"></i></div><?php endif; ?>
+          </div>
+          <?php if ( $n > 1 ) : ?>
+          <div class="dsst-thumbs" aria-label="Media">
+            <?php foreach ( $slides as $i => $sl ) : ?><button type="button" class="<?php echo 0 === $i ? 'is-on' : ''; ?><?php echo 'video' === $sl['type'] ? ' is-video' : ''; ?>" data-i="<?php echo (int) $i; ?>" data-type="<?php echo esc_attr( $sl['type'] ); ?>" data-src="<?php echo esc_url( $sl['src'] ); ?>" data-alt="<?php echo esc_attr( $sl['alt'] ); ?>" aria-label="<?php echo 'video' === $sl['type'] ? 'Play video' : 'Show screenshot ' . (int) $i; ?>"><img src="<?php echo esc_url( $sl['thumb'] ); ?>" alt="" loading="lazy"></button><?php endforeach; ?>
           </div>
           <?php endif; endif; ?>
         </div>
@@ -532,11 +564,25 @@ function ds_st_script() {
   root.querySelectorAll('[data-copy]').forEach(function(b){ b.addEventListener('click',function(){ copy(b.getAttribute('data-copy'),b); }); });
   var all=root.querySelector('[data-copyall]'), cmds=document.getElementById('dsst-allcmds');
   if(all&&cmds){ if(!cmds.value.trim()){ all.hidden=true; } all.addEventListener('click',function(){ copy(cmds.value,all); }); }
-  var main=document.getElementById('dsst-main');
-  root.querySelectorAll('.dsst-thumbs button').forEach(function(b){ b.addEventListener('click',function(){
-    main.src=b.getAttribute('data-src'); main.alt=b.getAttribute('data-alt');
-    root.querySelectorAll('.dsst-thumbs button').forEach(function(x){x.classList.toggle('is-on',x===b);});
-  }); });
+  var main=document.getElementById('dsst-main'), vid=document.getElementById('dsst-vid'), gal=root.querySelector('.dsst-gal');
+  var thumbs=[].slice.call(root.querySelectorAll('.dsst-thumbs button')), cur=0;
+  function go(i){
+    if(!thumbs.length) return;
+    cur=(i+thumbs.length)%thumbs.length; var b=thumbs[cur];
+    if(b.getAttribute('data-type')==='video'&&vid){ main.hidden=true; vid.hidden=false; try{vid.play();}catch(e){} }
+    else { if(vid){ vid.pause(); vid.hidden=true; } main.src=b.getAttribute('data-src'); main.alt=b.getAttribute('data-alt'); main.hidden=false; }
+    thumbs.forEach(function(x,j){ x.classList.toggle('is-on',j===cur); });
+    var box=b.parentNode; box.scrollLeft=b.offsetLeft-box.clientWidth/2+b.clientWidth/2;
+    var c=gal.querySelector('.dsst-count b'); if(c) c.textContent=cur+1;
+    var p=gal.querySelector('.dsst-prog i'); if(p) p.style.width=((cur+1)/thumbs.length*100)+'%';
+  }
+  thumbs.forEach(function(b,j){ b.addEventListener('click',function(){ go(j); }); });
+  root.querySelectorAll('.dsst-nav').forEach(function(b){ b.addEventListener('click',function(){ go(cur+parseInt(b.getAttribute('data-step'),10)); }); });
+  if(gal){
+    gal.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'){go(cur+1);} if(e.key==='ArrowLeft'){go(cur-1);} });
+    var sx=null; gal.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true});
+    gal.addEventListener('touchend',function(e){ if(sx===null) return; var dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); sx=null; });
+  }
   var dlg=document.getElementById('dsst-peek'), peek=root.querySelector('[data-peek]');
   if(dlg&&peek&&dlg.showModal){
     peek.addEventListener('click',function(){ dlg.showModal(); });
